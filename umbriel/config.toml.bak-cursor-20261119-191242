@@ -1,0 +1,47 @@
+# Umbriel compositor configuration
+# Ported from the Niri dotfiles in this repository.
+# Split into small files so the transition remains reversible.
+[include]
+files = [
+  "modules/autostart.toml",
+  "modules/input.toml",
+  "modules/appearance.toml",
+  "modules/keybinds.toml",
+  "modules/rules.toml",
+]
+
+[general]
+xwayland = true
+
+[output.eDP-1]
+mode = "1366x768@60"
+
+[layout]
+mode = "scrolling"
+gap = 20
+extent_presets = [0.5, 0.7, 1.0]
+
+[layout.scrolling]
+default_extent_fraction = 0.5
+
+[colors]
+background = "#141419FF"
+text_primary = "#E8E8EAFF"
+text_muted = "#8A8A92FF"
+accent_primary = "#76946AFF"
+accent_secondary = "#39423BFF"
+warning = "#F5C96BFF"
+error = "#C34043FF"
+insert_hint = "#76946A80"
+backdrop = "#141419FF"
+shadow = "#0000007F"
+
+[colors.border]
+focused = "#76946AFF"
+unfocused = "#1F1F28FF"
+outer = "#00000000"
+
+[colors.overview]
+background_tint = "#10101430"
+workspace_background = "#00000044"
+badge = "#76946AFF"

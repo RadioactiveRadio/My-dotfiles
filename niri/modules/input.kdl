@@ -1,0 +1,28 @@
+input {
+
+    focus-follows-mouse max-scroll-amount="100%"
+
+    mouse {
+        natural-scroll
+        middle-emulation
+        scroll-button 274
+        scroll-method "on-button-down"
+    }
+
+    touchpad {
+        tap
+        natural-scroll
+    }
+
+    keyboard {
+
+        repeat-delay 600
+        repeat-rate 25
+        numlock
+
+        xkb {
+            layout "us"
+            options "compose:ralt,ctrl:nocaps"
+        }
+    }
+}

@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+# Automatically inhibit suspend while Bottles/Wine or emulators are running.
+set -Eeuo pipefail
+
+readonly NAME="game-sleep-inhibit"
+readonly SERVICE="game-sleep-inhibit.service"
+readonly DOTS_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+readonly SERVICE_SOURCE="$DOTS_ROOT/systemd/user/$SERVICE"
+readonly SERVICE_TARGET="$HOME/.config/systemd/user/$SERVICE"
+readonly PIDFILE="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$NAME.pid"
+
+log() { printf '[%s] %s\n' "$NAME" "$*"; }
+die() { printf '[%s] ERROR: %s\n' "$NAME" "$*" >&2; exit 1; }
+
+is_game_process_running() {
+    # Deliberately conservative: a running Wineserver means a Bottles game may
+    # still be using the GPU even if the visible game executable is not obvious.
+    # Ignore this watcher and its own systemd-inhibit child: the inhibitor's
+    # --why text contains "Bottles/Wine" and must not match itself.
+    local pid comm args
+    while read -r pid comm args; do
+        [[ "$pid" == "$$" ]] && continue
+        [[ "$comm" == "game-sleep-inhibit" || "$comm" == "systemd-inhibit" ]] && continue
+        [[ "$comm $args" =~ (^|[ /])(bottles|bottles-cli|wineserver|wine|wine64|wine-preloader|wine64-preloader|wineboot|retroarch|pcsx2|pcsx2-qt|dolphin|dolphin-emu|ryujinx|yuzu|rpcs3|cemu|duckstation|mednafen|mame|ppsspp|azahar|lime3ds|melonds|desmume|bsnes|snes9x|heroic|lutris)([ ./_-]|$) ]] && return 0
+        [[ "$comm $args" =~ (com\.usebottles\.bottles|--command=bottles-cli|bottles-cli) ]] && return 0
+    done < <(ps -u "$(id -u)" -o pid=,comm=,args= 2>/dev/null)
+    return 1
+}
+
+watch() {
+    [[ -n "${XDG_RUNTIME_DIR:-}" ]] || die 'XDG_RUNTIME_DIR is unavailable.'
+    exec 9>"$PIDFILE"
+    flock -n 9 || die 'another watcher is already running.'
+    printf '%s\n' "$$" >&9
+
+    inhibitor_pid=''
+    cleanup() {
+        if [[ -n "${inhibitor_pid:-}" ]] && kill -0 "$inhibitor_pid" 2>/dev/null; then
+            kill "$inhibitor_pid" 2>/dev/null || true
+            wait "$inhibitor_pid" 2>/dev/null || true
+        fi
+        rm -f -- "$PIDFILE"
+    }
+    trap cleanup EXIT INT TERM
+
+    while :; do
+        if is_game_process_running; then
+            if [[ -z "$inhibitor_pid" ]] || ! kill -0 "$inhibitor_pid" 2>/dev/null; then
+                log 'Game process detected; blocking idle sleep, suspend, and lid sleep.'
+                systemd-inhibit \
+                    --what=idle:sleep:handle-lid-switch \
+                    --who="$NAME" \
+                    --why='Bottles/Wine or emulator is running' \
+                    --mode=block \
+                    sleep infinity &
+                inhibitor_pid=$!
+            fi
+        elif [[ -n "$inhibitor_pid" ]]; then
+            log 'No game processes detected; releasing sleep inhibition.'
+            kill "$inhibitor_pid" 2>/dev/null || true
+            wait "$inhibitor_pid" 2>/dev/null || true
+            inhibitor_pid=''
+        fi
+        sleep 5
+    done
+}
+
+install_service() {
+    mkdir -p "$(dirname -- "$SERVICE_TARGET")"
+    ln -sfn -- "$SERVICE_SOURCE" "$SERVICE_TARGET"
+    systemctl --user daemon-reload
+    systemctl --user enable --now "$SERVICE"
+    log 'Installed and started the user service.'
+    status
+}
+
+remove_service() {
+    systemctl --user disable --now "$SERVICE" 2>/dev/null || true
+    rm -f -- "$SERVICE_TARGET"
+    systemctl --user daemon-reload
+    log 'Removed the user service. The dotfiles copy remains intact.'
+}
+
+status() {
+    systemctl --user --no-pager --full status "$SERVICE" || true
+    printf '\nCurrent inhibitors:\n'
+    systemd-inhibit --list --no-pager | grep -E "$NAME|WHO" || true
+}
+
+case "${1:-}" in
+    --watch) watch ;;
+    install) install_service ;;
+    remove) remove_service ;;
+    status) status ;;
+    -h|--help|help)
+        cat <<EOF
+Usage: $0 {install|remove|status|--watch}
+
+install  Enable automatic sleep inhibition for Bottles/Wine and emulators.
+remove   Disable the user service without deleting the dotfiles source.
+status   Show service and inhibitor state.
+EOF
+        ;;
+    *) die "unknown command; use --help" ;;
+esac

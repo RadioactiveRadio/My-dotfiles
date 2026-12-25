@@ -1,0 +1,9 @@
+[misc]
+only = ["system", "flatpak", "pip3", "cargo", "custom_commands", "gearlever"]
+no_self_update = true
+
+[linux]
+arch_package_manager = "paru"
+
+[commands]
+"Hermes Agent" = "/home/radio/.local/bin/hermes update"

@@ -1,0 +1,42 @@
+//Application Rules
+window-rule {
+    match app-id="kitty"
+    default-column-width { proportion 0.65; }
+}
+
+window-rule {
+    match app-id="org.keepassxc.KeePassXC"
+    block-out-from "screen-capture"
+}
+
+window-rule {
+    match app-id="PureRef"
+    open-floating true
+}
+
+//All Windows
+window-rule {
+    open-maximized-to-edges false
+    open-fullscreen false
+
+}
+
+// Floating Noctalia settings window.
+window-rule {
+  match app-id="dev.noctalia.Noctalia"
+  open-floating true
+  default-column-width { fixed 900; }
+  default-window-height { fixed 600; }
+}
+
+debug {
+  // Allows notification actions and window activation from Noctalia.
+  honor-xdg-activation-with-invalid-serial
+}
+
+layer-rule {
+    match namespace="noctalia-bar-bar"
+    background-effect {
+        blur false
+    }
+}

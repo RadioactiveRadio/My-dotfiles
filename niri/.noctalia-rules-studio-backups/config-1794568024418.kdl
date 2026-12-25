@@ -1,0 +1,13 @@
+include "./modules/binds.kdl"
+include "./modules/autostart.kdl"
+include "./modules/decorations.kdl"
+include "./modules/input.kdl"
+include "./modules/env.kdl"
+include "./modules/animations.kdl"
+include "./modules/display.kdl"
+include "./modules/rules.kdl"
+
+include "noctalia.kdl"
+
+// Managed by the Noctalia cursor plugin - edits here are overwritten.
+include "cursor.kdl"

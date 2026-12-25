@@ -1,0 +1,9 @@
+// Managed by the Noctalia cursor plugin - edits here are overwritten.
+cursor {
+    xcursor-theme "Hollow Knight"
+    xcursor-size 24
+}
+environment {
+    XCURSOR_THEME "Hollow Knight"
+    XCURSOR_SIZE "24"
+}

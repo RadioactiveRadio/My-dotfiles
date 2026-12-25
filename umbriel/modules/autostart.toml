@@ -1,0 +1,15 @@
+# Services retained from the Niri session.
+[general]
+autostart = [
+  "noctalia",
+  "syncthing serve --no-browser",
+  "jamesdsp -t",
+  "flatpak run com.stremio.Service",
+  "otd-daemon",
+  "systemctl --user start hyprpolkitagent",
+  "trash-empty 30",
+  "xwayland-satellite",
+  "wl-paste --type text --watch cliphist store",
+  "wl-paste --type image --watch cliphist store",
+  "wayland-pipewire-idle-inhibit",
+]

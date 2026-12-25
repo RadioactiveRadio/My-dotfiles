@@ -1,0 +1,184 @@
+@import url("noctalia.css");
+
+/* STREAMING_CHUNK: Base unified background and border removal... /
+/
+
+UNIFIED SEAMLESS BACKGROUND
+
+Apply the Noctalia dark background to all major components
+
+and remove any native GTK shadows or borders.
+*/
+window.thunar,
+window.thunar .thunar-window,
+window.thunar .sidebar,
+window.thunar placessidebar,
+window.thunar .standard-view,
+window.thunar iconview,
+window.thunar treeview,
+window.thunar toolbar,
+window.thunar .titlebar,
+window.thunar statusbar,
+window.thunar headerbar {
+background-color: @window_bg_color;
+color: @window_fg_color;
+border: none;
+box-shadow: none;
+}
+
+/* STREAMING_CHUNK: Removing separators and pane dividers... /
+/ Make paned dividers completely invisible */
+window.thunar paned > separator,
+window.thunar separator {
+background-color: transparent;
+border: none;
+min-width: 0px;
+min-height: 0px;
+box-shadow: none;
+}
+
+window.thunar scrolledwindow {
+border: none;
+background-color: transparent;
+box-shadow: none;
+}
+
+/* STREAMING_CHUNK: Styling the headerbar and toolbar buttons... /
+/
+
+HEADERBAR & TOOLBAR
+*/
+window.thunar headerbar,
+window.thunar toolbar {
+padding: 8px 12px;
+background-color: @window_bg_color;
+box-shadow: none;
+}
+
+/* Toolbar standard icon buttons /
+window.thunar toolbar button,
+window.thunar headerbar button {
+background-color: transparent;
+border: none;
+border-radius: 8px; / Libadwaita/Material 3 style rounded rects */
+min-width: 32px;
+min-height: 32px;
+padding: 4px;
+color: @window_fg_color;
+transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+window.thunar toolbar button:hover,
+window.thunar headerbar button:hover {
+background-color: @card_bg_color;
+}
+
+/* STREAMING_CHUNK: Creating the pill-shaped pathbar (breadcrumbs)... /
+/
+
+PILL-SHAPED PATHBAR
+
+The floating pill-shaped pathbar container
+/
+window.thunar pathbar,
+window.thunar .path-bar {
+background-color: @card_bg_color; / Contrast surface /
+border-radius: 9999px; / Maximum radius for true pill shape */
+padding: 2px 12px;
+margin: 0 8px;
+border: none;
+}
+
+window.thunar pathbar button,
+window.thunar .path-bar button {
+background-color: transparent;
+border: none;
+border-radius: 9999px;
+color: @window_fg_color;
+font-weight: normal;
+margin: 0 2px;
+box-shadow: none;
+}
+
+window.thunar pathbar button:hover,
+window.thunar .path-bar button:hover {
+background-color: alpha(@window_fg_color, 0.08);
+}
+
+window.thunar pathbar button:checked,
+window.thunar pathbar button:active,
+window.thunar .path-bar button:checked,
+window.thunar .path-bar button:active {
+background-color: transparent;
+color: @accent_color; /* Picks up Noctalia Purple */
+font-weight: bold;
+}
+
+/* STREAMING_CHUNK: Minimal sidebar with text-only active state... /
+/
+
+SIDEBAR (Text-Only Selection)
+*/
+window.thunar placessidebar {
+padding: 8px 4px;
+}
+
+window.thunar placessidebar row {
+min-height: 36px;
+padding: 4px 12px;
+margin: 2px 8px;
+border-radius: 8px;
+border: none;
+outline: none;
+background-color: transparent;
+color: alpha(@window_fg_color, 0.8);
+transition: all 0.2s ease;
+}
+
+window.thunar placessidebar row:hover {
+background-color: @card_bg_color;
+}
+
+/* Selected row is transparent, text/icon is accented */
+window.thunar placessidebar row:selected {
+background-color: transparent;
+color: @accent_color;
+font-weight: bold;
+}
+
+window.thunar placessidebar row:selected label {
+color: @accent_color;
+}
+
+/* STREAMING_CHUNK: Main icon and list view selections... /
+/
+
+MAIN CONTENT VIEW
+*/
+window.thunar iconview,
+window.thunar treeview {
+padding: 8px;
+background-color: @window_bg_color;
+}
+
+/* Selections in the main file view (Files and Folders) /
+window.thunar iconview:selected,
+window.thunar treeview:selected {
+background-color: alpha(@accent_color, 0.15); / Translucent purple */
+color: @accent_color;
+border-radius: 8px;
+}
+
+/* List view headers */
+window.thunar treeview header button {
+background-color: transparent;
+border: none;
+color: alpha(@window_fg_color, 0.6);
+font-weight: bold;
+padding: 6px;
+box-shadow: none;
+}
+
+window.thunar treeview header button:hover {
+background-color: @card_bg_color;
+}

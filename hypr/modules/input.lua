@@ -27,14 +27,14 @@ hl.config({
 
 -- Greyed out line to configure a specific mouse device:
 hl.device({
-    name = "2.4g-receiver-mouse",
+    name = "logitech-wireless-mouse-1",
     sensitivity = 0.5,
     middle_button_emulation = true,
     scroll_method = "on_button_down",
     scroll_button = 274,
     force_no_accel = enabled,
     mouse_refocus = enabled,
-    natural_scroll = false
+    natural_scroll = true
 })
 
 -- Greyed out block for a graphics tablet configuration:

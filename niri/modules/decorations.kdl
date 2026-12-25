@@ -1,0 +1,38 @@
+layout {
+    gaps 20
+
+    focus-ring {
+        on
+        width 5
+    }
+
+    shadow {
+        on
+        softness 10
+        spread 4
+        offset x=0 y=5
+    }
+}
+
+window-rule {
+    geometry-corner-radius 5
+    clip-to-geometry true
+    opacity 0.85
+    draw-border-with-background false
+    background-effect {
+        blur true
+    }
+}
+
+prefer-no-csd
+
+blur {
+    passes 2
+    offset 30
+    noise 0
+    saturation 1.5
+}
+
+hotkey-overlay {
+    skip-at-startup
+}

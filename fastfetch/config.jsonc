@@ -1,24 +1,29 @@
 {
   "logo": {
     "type": "kitty-icat", // Crucial for Kitty
-    "source": "~/.config/fastfetch/YorhaSymbol.png",
-    "width": 15,
-    "height": 15,
+    "source": "~/Stickers/Shaww.gif",
+    "width": 30,
+    "height": 30,
     "padding": {
       "top": 0,
-      "right": 3,
+      "left": 0,
     },
   },
   "modules": [
     "title",
     "separator",
+    {"type": "custom", "format": "╭────────────────────────────────────────╮"},
     "os",
     "host",
     "kernel",
     "uptime",
     "packages",
-    "cpu",
-    "gpu",
-    "memory",
+    {"type": "cpu",
+    "format": "{1}",},
+    {"type": "gpu",
+    "format": "{2}"},
+    {"type": "memory",
+    "format": "{2}"},
+    {"type": "custom", "format": "╰────────────────────────────────────────╯"},
   ],
 }

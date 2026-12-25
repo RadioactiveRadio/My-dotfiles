@@ -1,0 +1,41 @@
+[appearance]
+border_width = 2
+outer_border_width = 0
+corner_radius = 30
+prefer_no_csd = true
+
+[appearance.blur]
+enabled = true
+passes = 2
+radius = 3
+noise = 0.0
+saturation = 1.5
+brightness = 1.0
+contrast = 1.0
+
+[appearance.shadow]
+enabled = true
+softness = 30
+offset_x = 0
+offset_y = 5
+
+[animation]
+enabled = true
+
+[animation.windows_in]
+enabled = true
+style = "popin"
+
+[animation.windows_move]
+enabled = true
+
+[animation.windows_opacity]
+enabled = true
+
+[animation.workspaces]
+enabled = true
+
+[animation.scratchpad]
+enabled = true
+blur = true
+dim = 0.3

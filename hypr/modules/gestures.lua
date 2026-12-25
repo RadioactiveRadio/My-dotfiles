@@ -11,3 +11,4 @@ hl.gesture({
 
 --3 Fingers--
 hl.gesture({ fingers = 3, direction = "horizontal", action = "scroll_move" })
+hl.gesture({ fingers = 3, direction = "down", action = function() hl.exec_cmd("noctalia msg screenshot-fullscreen") end })

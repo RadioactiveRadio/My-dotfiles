@@ -1,0 +1,24 @@
+# Application rules translated from Niri.
+[[window_rule]]
+match.app_id = "^kitty$"
+default_scrolling_extent = 0.65
+
+[[window_rule]]
+match.app_id = "^org.keepassxc.KeePassXC$"
+block_capture = true
+
+[[window_rule]]
+match.app_id = "^PureRef$"
+default_floating = true
+
+[[window_rule]]
+match.app_id = "^dev.noctalia.Noctalia$"
+default_floating = true
+default_floating_size_px = { width = 900, height = 600 }
+
+# Noctalia panels and notifications need live-content blur.
+[[layer_rule]]
+match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^\"]*)$"
+blur = true
+blur_optimized = false
+blur_popups = true

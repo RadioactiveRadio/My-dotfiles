@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+# nvidia-suspend-fix - disable NVIDIA's crashing sleep integration safely.
+# Supported families: systemd-based Linux distributions using mkinitcpio,
+# dracut, or update-initramfs. Run with: sudo ./nvidia-suspend-fix install
+
+set -Eeuo pipefail
+
+readonly SCRIPT_NAME="nvidia-suspend-fix"
+readonly CONFIG_FILE="/etc/modprobe.d/zz-nvidia-suspend-safe.conf"
+readonly MASK_DIR="/etc/systemd/system"
+readonly BACKUP_DIR="/var/lib/${SCRIPT_NAME}"
+readonly HOOK="/usr/lib/systemd/system-sleep/nvidia-uvm-workaround.sh"
+readonly UNITS=(nvidia-suspend.service nvidia-resume.service nvidia-hibernate.service)
+
+log()  { printf '[%s] %s\n' "$SCRIPT_NAME" "$*"; }
+warn() { printf '[%s] WARNING: %s\n' "$SCRIPT_NAME" "$*" >&2; }
+die()  { printf '[%s] ERROR: %s\n' "$SCRIPT_NAME" "$*" >&2; exit 1; }
+
+require_root() {
+    if [[ ${EUID:-$(id -u)} -ne 0 ]]; then
+        if command -v sudo >/dev/null 2>&1; then
+            exec sudo -- "$0" "$@"
+        fi
+        die "root privileges are required; rerun as root."
+    fi
+}
+
+require_systemd() {
+    command -v systemctl >/dev/null 2>&1 || die "systemctl was not found; this script requires systemd."
+    [[ -d /run/systemd/system ]] || die "systemd is not running. Run this after booting normally."
+}
+
+refresh_initramfs() {
+    local refreshed=0
+    if command -v mkinitcpio >/dev/null 2>&1; then
+        log "Refreshing initramfs with mkinitcpio."
+        mkinitcpio -P
+        refreshed=1
+    elif command -v dracut >/dev/null 2>&1; then
+        log "Refreshing initramfs with dracut."
+        dracut --regenerate-all --force
+        refreshed=1
+    elif command -v update-initramfs >/dev/null 2>&1; then
+        log "Refreshing initramfs with update-initramfs."
+        update-initramfs -u -k all
+        refreshed=1
+    fi
+    (( refreshed )) || warn "No supported initramfs tool found; reboot and verify the live parameter manually."
+}
+
+backup_file() {
+    local source=$1 destination="$BACKUP_DIR/$(basename "$1")"
+    [[ -e "$source" || -L "$source" ]] || return 0
+    mkdir -p "$BACKUP_DIR"
+    if [[ -e "$destination" || -L "$destination" ]]; then
+        destination="${destination}.$(date +%Y%m%d-%H%M%S)"
+    fi
+    mv -- "$source" "$destination"
+    log "Moved $source to $destination (reversible backup)."
+}
+
+install_fix() {
+    require_root "$@"
+    require_systemd
+
+    if [[ -e "$CONFIG_FILE" ]]; then
+        if ! grep -qxF 'options nvidia NVreg_PreserveVideoMemoryAllocations=0' "$CONFIG_FILE"; then
+            backup_file "$CONFIG_FILE"
+        fi
+    fi
+    install -d -m 0755 /etc/modprobe.d
+    cat >"$CONFIG_FILE" <<'EOF'
+# Managed by nvidia-suspend-fix.
+# NVIDIA UVM suspend crashes on some older GPUs/driver combinations.
+options nvidia NVreg_PreserveVideoMemoryAllocations=0
+EOF
+
+    for unit in "${UNITS[@]}"; do
+        systemctl mask --runtime=no "$unit"
+    done
+
+    # This hook is not package-owned on the affected installation. If a future
+    # package restores it, rerunning this command safely moves it aside again.
+    backup_file "$HOOK"
+
+    systemctl daemon-reload
+    refresh_initramfs
+    log "Installed. Reboot before testing suspend."
+    status_fix
+}
+
+remove_fix() {
+    require_root "$@"
+    require_systemd
+
+    for unit in "${UNITS[@]}"; do
+        systemctl unmask "$unit" || true
+    done
+    if [[ -f "$CONFIG_FILE" ]]; then
+        backup_file "$CONFIG_FILE"
+    fi
+    systemctl daemon-reload
+    refresh_initramfs
+    log "Removed this mitigation. Reboot before testing NVIDIA suspend."
+}
+
+status_fix() {
+    local value='unknown'
+    if [[ -r /proc/driver/nvidia/params ]]; then
+        value=$(grep -i '^PreserveVideoMemoryAllocations:' /proc/driver/nvidia/params || true)
+        [[ -n "$value" ]] || value='not reported by the loaded NVIDIA module'
+    fi
+    printf 'config: %s\n' "$CONFIG_FILE"
+    printf 'live parameter: %s\n' "$value"
+    for unit in "${UNITS[@]}"; do
+        printf '%s: ' "$unit"
+        systemctl is-enabled "$unit" 2>&1 || true
+    done
+    if [[ -e "$HOOK" ]]; then
+        printf 'uvm workaround hook: present (rerun install to move it aside)\n'
+    else
+        printf 'uvm workaround hook: absent\n'
+    fi
+}
+
+usage() {
+    cat <<EOF
+Usage: sudo $SCRIPT_NAME <command>
+
+Commands:
+  install   Apply the reversible NVIDIA suspend workaround.
+  status    Show configuration, live parameter, masks, and hook state.
+  remove    Undo this workaround and regenerate the initramfs.
+
+The script changes only /etc/modprobe.d, NVIDIA systemd unit masks, and the
+known UVM sleep hook. It does not remove packages, kernels, or bootloader data.
+EOF
+}
+
+command=${1:-}
+case "$command" in
+    install) require_root "$@"; install_fix "$@" ;;
+    status)  require_root "$@"; require_systemd; status_fix ;;
+    remove)  require_root "$@"; remove_fix "$@" ;;
+    -h|--help|help) usage ;;
+    *) usage >&2; exit 2 ;;
+esac

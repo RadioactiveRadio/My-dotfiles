@@ -1,0 +1,79 @@
+binds {
+    //Utils
+    Mod+O hotkey-overlay-title="Overview" { toggle-overview; }
+    Mod+V hotkey-overlay-title="Clipboard" { spawn-sh "noctalia msg panel-toggle clipboard"; }
+    Mod+S hotkey-overlay-title="Screenshot-region" { spawn-sh "noctalia msg screenshot-region"; }
+    Print hotkey-overlay-title="Screenshot-fullscreen" { spawn-sh "noctalia msg screenshot-fullscreen"; }
+    Mod+Shift+C hotkey-overlay-title="Pick Color" { spawn "hyprpicker" "-a"; }
+
+    //Window Navigation
+    Mod+Left { focus-column-left; }
+    Mod+Right { focus-column-right; }
+    Mod+Down { focus-window-down; }
+    Mod+Up { focus-window-up; }
+    Mod+Home { focus-column-first; }
+    Mod+End { focus-column-last; }
+
+    //Window Editing
+    Mod+R hotkey-overlay-title="Resize" { switch-preset-column-width; }
+    Mod+F hotkey-overlay-title="Fullscreen" { maximize-column; }
+    Mod+Shift+F hotkey-overlay-title="Maximize" { fullscreen-window; }
+    Mod+Q hotkey-overlay-title="Close Window" { close-window; }
+    Mod+Shift+Left hotkey-overlay-title="Swap Left"   { move-column-left; }
+    Mod+Shift+Right hotkey-overlay-title="Swap Right" { move-column-right; }
+    Mod+Shift+Down hotkey-overlay-title="Swap Down" { move-window-down; }
+    Mod+Shift+Up hotkey-overlay-title="Swap Up" { move-window-up; }
+    Mod+X hotkey-overlay-title="Floating toggle" { toggle-window-floating; }
+
+    //Workspaces
+    Mod+Ctrl+Down   { focus-workspace-down; }
+    Mod+Ctrl+Up       { focus-workspace-up; }
+    Mod+Ctrl+Shift+Down   { move-column-to-workspace-down; }
+    Mod+Ctrl+Shift+Up     { move-column-to-workspace-up; }
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+
+    Mod+Shift+1 { move-column-to-workspace 1; }
+    Mod+Shift+2 { move-column-to-workspace 2; }
+    Mod+Shift+3 { move-column-to-workspace 3; }
+    Mod+Shift+4 { move-column-to-workspace 4; }
+    Mod+Shift+5 { move-column-to-workspace 5; }
+    Mod+Shift+6 { move-column-to-workspace 6; }
+    Mod+Shift+7 { move-column-to-workspace 7; }
+    Mod+Shift+8 { move-column-to-workspace 8; }
+    Mod+Shift+9 { move-column-to-workspace 9; }
+
+    //Mouse Scroll
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp   cooldown-ms=150 { focus-workspace-up; }
+    Mod+WheelScrollRight                { focus-column-right; }
+    Mod+WheelScrollLeft                 { focus-column-left; }
+
+    //Applications
+    Mod+W hotkey-overlay-title="Open Browser" {spawn "zen-browser";}
+    Mod+E hotkey-overlay-title="Open File Manager" {spawn "luciole";}
+    Mod+K hotkey-overlay-title="Open Keepass" {spawn "keepassxc";}
+    Mod+T hotkey-overlay-title="Open Terminal" {spawn "kitty";}
+
+    //Misc
+    Mod+Shift+E          { quit; }
+    Mod+Shift+Q hotkey-overlay-title="Kill Application" { spawn-sh "niri msg --json windows | jq -r '.[] | select(.is_focused==true) | .pid' | xargs kill -9"; }
+    Mod+F1  hotkey-overlay-title="Hotkey Map"   { spawn-sh "noctalia msg panel-toggle kenn/keybind-cheatsheet:cheatsheet"; }
+
+    //Function Keys
+    XF86AudioRaiseVolume { spawn-sh "noctalia msg volume-up"; }
+    XF86AudioLowerVolume { spawn-sh "noctalia msg volume-down"; }
+    XF86AudioMute { spawn-sh "noctalia msg volume-mute"; }
+    XF86MonBrightnessUp { spawn-sh "noctalia msg brightness-up"; }
+    XF86MonBrightnessDown { spawn-sh "noctalia msg brightness-down"; }
+
+    //Shell
+    Mod+Space hotkey-overlay-title="Noctalia Launcher" { spawn-sh "noctalia msg panel-toggle launcher"; }
+}
